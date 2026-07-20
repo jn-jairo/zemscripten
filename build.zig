@@ -164,11 +164,14 @@ pub const ResourceFile = struct {
     pub fn get(self: ResourceFile, b: *std.Build) []const u8 {
         return if (self.virtual_path) |virtual_path|
             b.fmt(
-                "{s}@{s}",
+                "{f}@{s}",
                 .{ self.src_path.path(b, ""), virtual_path },
             )
         else
-            self.src_path.path(b, "");
+            b.fmt(
+                "{f}",
+                .{ self.src_path.path(b, "") },
+            );
     }
 };
 
@@ -247,7 +250,7 @@ pub fn emccStep(
     if (options.preload_paths) |preload_paths| {
         for (preload_paths) |path| {
             emcc.addArg("--preload-file");
-            emcc.addFileArg(path.src_path);
+            emcc.addArg(path.get(b));
         }
     }
 
